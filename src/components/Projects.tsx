@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Monitor, FileText, BarChart3, Play } from 'lucide-react'
+import { Monitor, FileText, BarChart3, Play, Sparkles } from 'lucide-react'
 import { type Project, type ProjectCategory } from '../data/resume'
 import { VideoModal } from './VideoModal'
+import { AnimationModal } from './AnimationModal'
 import { BackToTop } from './BackToTop'
 import { useResume, useT, type UIStrings } from '../i18n'
 
@@ -22,6 +23,7 @@ export function Projects() {
   const { projects } = useResume()
   const [filter, setFilter] = useState<string>('all')
   const [activeVideo, setActiveVideo] = useState<{ id: string; title: string } | null>(null)
+  const [activeAnimation, setActiveAnimation] = useState<{ src: string; title: string } | null>(null)
 
   // Only offer filter tabs for categories that actually have projects.
   const presentCategories = ALL_CATEGORIES.filter((c) => projects.some((p) => p.categories.includes(c)))
@@ -66,6 +68,7 @@ export function Projects() {
               key={project.title}
               project={project}
               onPlayVideo={(id, title) => setActiveVideo({ id, title })}
+              onOpenAnimation={(src, title) => setActiveAnimation({ src, title })}
             />
           ))}
         </div>
@@ -80,6 +83,14 @@ export function Projects() {
           onClose={() => setActiveVideo(null)}
         />
       )}
+
+      {activeAnimation && (
+        <AnimationModal
+          src={activeAnimation.src}
+          title={activeAnimation.title}
+          onClose={() => setActiveAnimation(null)}
+        />
+      )}
     </section>
   )
 }
@@ -87,20 +98,27 @@ export function Projects() {
 function ProjectCard({
   project,
   onPlayVideo,
+  onOpenAnimation,
 }: {
   project: Project
   onPlayVideo: (videoId: string, title: string) => void
+  onOpenAnimation: (src: string, title: string) => void
 }) {
   const t = useT()
   const Icon = categoryIcons[project.categories[0]]
   const hasVideo = Boolean(project.videoId)
+  const hasAnimation = !hasVideo && Boolean(project.animation)
+  const openHeader = () => {
+    if (hasVideo) onPlayVideo(project.videoId!, project.title)
+    else if (hasAnimation) onOpenAnimation(project.animation!, project.title)
+  }
 
   return (
     <div className="group flex flex-col rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-light)]/30 transition-all hover:shadow-lg hover:shadow-[var(--accent-light)]/5 overflow-hidden">
       {/* Header with gradient - clickable if video available */}
       <div
-        className={`relative h-36 bg-gradient-to-br from-navy-800 to-navy-900 flex items-center justify-center ${hasVideo ? 'cursor-pointer' : ''}`}
-        onClick={() => hasVideo && onPlayVideo(project.videoId!, project.title)}
+        className={`relative h-36 bg-gradient-to-br from-navy-800 to-navy-900 flex items-center justify-center ${hasVideo || hasAnimation ? 'cursor-pointer' : ''}`}
+        onClick={openHeader}
       >
         {hasVideo ? (
           // YouTube thumbnail when video is available
@@ -122,6 +140,11 @@ function ProjectCard({
               className="absolute inset-0 w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-transparent to-black/40" />
+            {hasAnimation && (
+              <div className="relative z-10 w-14 h-14 rounded-full bg-white/90 flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
+                <Play size={22} className="text-[#1e3a5f] ml-1" fill="#1e3a5f" />
+              </div>
+            )}
           </>
         ) : (
           <Icon size={40} className="text-navy-300 group-hover:text-white transition-colors" />
@@ -132,6 +155,14 @@ function ProjectCard({
             {project.categories.map((c) => catLabel(c, t)).join(' · ')}
           </span>
         </div>
+        {hasAnimation && (
+          <div className="absolute top-3 left-3 z-20">
+            <span className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full bg-sky-500/25 text-sky-100 backdrop-blur-sm">
+              <Sparkles size={11} />
+              {t.projects.animationBadge}
+            </span>
+          </div>
+        )}
         {project.hasDemo && (
           <div className="absolute top-3 left-3 z-20">
             {hasVideo ? (
@@ -188,6 +219,15 @@ function ProjectCard({
           >
             <Play size={12} fill="currentColor" />
             {t.projects.watchDemo}
+          </button>
+        )}
+        {hasAnimation && (
+          <button
+            onClick={() => onOpenAnimation(project.animation!, project.title)}
+            className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-light)] hover:underline"
+          >
+            <Play size={12} fill="currentColor" />
+            {t.projects.viewAnimation}
           </button>
         )}
       </div>

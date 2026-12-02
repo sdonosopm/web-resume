@@ -112,6 +112,8 @@ export interface Project {
   demoPath?: string
   // Optional header image (path under /public), shown in the card's blue header.
   image?: string
+  // Optional self-contained HTML walkthrough (path under /public), opened in a modal.
+  animation?: string
   // YouTube video ID (the part after v= in the URL). Leave empty until you upload.
   // Example: for https://youtu.be/dQw4w9WgXcQ -> videoId: "dQw4w9WgXcQ"
   videoId?: string
@@ -131,6 +133,8 @@ export const projects: Project[] = [
   },
   {
     title: "International Investment Platform",
+    image: "/images/intl-platform.png",
+    animation: "/animations/intl-platform.html",
     description: "End-to-end investment management platform that consolidates multi-asset portfolios by integrating custody data from Pershing (the custodian of Bank of New York). Unifies portfolio management, rebalancing, and interactive reporting into a single interface.",
     tech: ["Portfolio Management", "Pershing Integration", "Rebalancing", "Interactive Reporting", "Multi-Asset", "Data Automation"],
     categories: ["web-app"],

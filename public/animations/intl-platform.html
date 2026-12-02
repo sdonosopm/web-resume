@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>International Investment Platform — Walkthrough</title>
+<style>
+:root{
+  --white:#fff;--gray-50:#F8FAFC;--gray-100:#F1F5F9;--gray-200:#E2E8F0;--gray-300:#CBD5E1;
+  --gray-500:#64748B;--gray-600:#475569;--gray-700:#334155;--gray-800:#1E293B;--gray-900:#0F172A;
+  --navy-50:#EFF4FF;--navy-700:#2563EB;--navy-900:#1E3A8A;
+  --blue:#3B82F6;--green:#10B981;--red:#F43F5E;--amber:#F59E0B;--slate:#94A3B8;--violet:#8B5CF6;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 15% 10%,#1D3A66 0%,transparent 60%),linear-gradient(135deg,#0B1A2E,#13294B);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.lf{position:relative;width:100%;max-width:900px;padding:26px 30px 22px;border-radius:18px;background:var(--white);
+  box-shadow:0 2px 4px rgba(15,23,42,.05),0 30px 60px -20px rgba(0,0,0,.45);animation:lfSube .7s .15s cubic-bezier(.2,.8,.2,1) both}
+.lf-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy-700)}
+.lf-pulso{width:8px;height:8px;border-radius:50%;background:var(--navy-700);animation:lfPulso 1.6s ease-out infinite}
+.lf-titulo{margin:6px 0 4px;font-size:22px;font-weight:800;color:var(--gray-900);letter-spacing:-.3px}
+.lf-texto{margin:0;min-height:42px;font-size:13.5px;line-height:1.5;color:var(--gray-700);max-width:760px}
+.lf-titulo.cambia,.lf-texto.cambia{animation:lfSube .4s cubic-bezier(.2,.8,.2,1) both}
+.lf-escenario{position:relative;height:370px;margin:16px 0 18px;border-radius:14px;background:var(--gray-50);border:1px solid var(--gray-200);overflow:hidden}
+.lf-esc{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .4s,transform .4s,visibility .4s}
+.lf-esc.activa{opacity:1;visibility:visible;transform:none}
+.lf-esc:not(.activa),.lf-esc:not(.activa) *{animation-name:none!important}
+.lf:hover .lf-paso.activo .lf-paso-barra i{animation-play-state:paused}
+
+.lf-pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.lf-paso button{width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--gray-600)}
+.lf-paso-barra{display:block;height:4px;border-radius:2px;background:var(--gray-200);overflow:hidden;margin-bottom:8px}
+.lf-paso-barra i{display:block;height:100%;width:0;border-radius:2px;background:var(--navy-700)}
+.lf-paso.hecho .lf-paso-barra i{width:100%}
+.lf-paso.activo .lf-paso-barra i{animation:lfLlena var(--dur,5s) linear forwards}
+.lf-paso-num{display:block;font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--gray-500)}
+.lf-paso-txt{display:block;font-size:11.5px;font-weight:600;line-height:1.25}
+.lf-paso.activo button{color:var(--navy-900)} .lf-paso.activo .lf-paso-num{color:var(--navy-700)}
+.lf-paso button:hover{color:var(--navy-700)}
+
+.lf-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lf-chips span{padding:3px 10px;border-radius:12px;font-size:10.5px;font-weight:600;color:var(--navy-900);background:var(--navy-50);animation:lfPop .4s calc(var(--n,0)*.12s + var(--d,.9s)) both}
+.lf-chips span:nth-child(2){--n:1}.lf-chips span:nth-child(3){--n:2}.lf-chips span:nth-child(4){--n:3}.lf-chips span:nth-child(5){--n:4}
+.lf-chips .ok{color:#fff;background:var(--green)}
+
+/* 1 · My day */
+.lf-saludo{font-size:13px;color:var(--gray-600);animation:lfSube .4s .1s both}.lf-saludo b{color:var(--gray-900)}
+.lf-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:640px}
+.lf-kpis div{padding:10px 12px;border-radius:10px;background:var(--white);border:1px solid var(--gray-200);border-top:3px solid var(--c);animation:lfPop .45s calc(var(--i)*.12s + .2s) cubic-bezier(.3,1.5,.5,1) both}
+.lf-kpis b{display:block;font-size:18px;font-weight:800;color:var(--gray-900);line-height:1.15;white-space:nowrap}.lf-kpis small{font-size:10.5px;color:var(--gray-600)}
+.lf-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:640px}
+.lf-lista div{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:var(--white);border:1px solid var(--gray-200);font-size:11.5px;color:var(--gray-800);
+  animation:lfDer .5s calc(var(--i)*.3s + 1.1s) cubic-bezier(.2,.8,.2,1) both}
+.lf-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}
+
+/* 2 · Clients */
+.lf-buscar{display:flex;align-items:center;gap:8px;width:100%;max-width:340px;padding:8px 12px;border-radius:10px;background:var(--white);border:1.5px solid var(--navy-700);box-shadow:0 0 0 4px rgba(37,99,235,.1);font-size:13px;color:var(--gray-900)}
+.lf-buscar svg{width:16px;height:16px;color:var(--gray-500);flex:none}
+.lf-tipea{display:inline-block;overflow:hidden;white-space:nowrap;max-width:0;animation:lfTipea 1.1s .3s steps(15,end) forwards}
+.lf-cursor{width:1.5px;height:15px;background:var(--navy-700);animation:lfParpadea .8s step-end infinite}
+.lf-ficha{display:flex;align-items:center;gap:20px;width:100%;max-width:600px;padding:14px 18px;border-radius:12px;background:var(--white);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);animation:lfSube .5s 1.4s cubic-bezier(.2,.8,.2,1) both}
+.lf-dona{width:96px;height:96px;flex:none;transform:rotate(-90deg)}
+.lf-seg{animation:lfSeg .7s calc(var(--i)*.18s + 1.7s) cubic-bezier(.2,.8,.2,1) both}
+.lf-ficha-datos{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lf-ficha-nom{font-size:14px;font-weight:800;color:var(--gray-900)}.lf-ficha-nom small{font-size:10.5px;font-weight:600;color:var(--gray-500);margin-left:6px}
+.lf-ficha-num{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.lf-ficha-num b{font-size:19px;color:var(--navy-900)}
+.lf-up{font-size:11px;font-weight:700;color:var(--green);animation:lfPop .4s 2.4s both}
+.lf-leyenda{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:var(--gray-700)}
+.lf-leyenda span{display:inline-flex;align-items:center;gap:4px}.lf-leyenda span::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--c)}
+.lf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:600px}
+.lf-stats div{padding:8px 10px;border-radius:9px;background:var(--white);border:1px solid var(--gray-200);text-align:center;animation:lfPop .4s calc(var(--i)*.15s + 2.5s) cubic-bezier(.3,1.5,.5,1) both}
+.lf-stats b{display:block;font-size:15px;font-weight:800;color:var(--gray-900)}.lf-stats small{font-size:10px;color:var(--gray-600)}
+.lf-candado{font-size:11px;font-weight:600;color:var(--gray-600);animation:lfSube .4s 3.2s both}
+
+/* 3 · Adherence */
+.lf-esc-adh{gap:14px}
+.lf-clasif,.lf-adh-lineas{width:100%;max-width:600px;display:flex;flex-direction:column;gap:6px}
+.lf-clasif>small,.lf-adh-lineas>small{font-size:10.5px;font-weight:700;letter-spacing:.3px;color:var(--gray-500);text-transform:uppercase}
+.lf-adh-lineas>small{animation:lfSube .4s 1.3s both}
+.lf-clasif-barra{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--gray-100)}
+.lf-clasif-barra span{width:var(--w);background:var(--c);transform-origin:left;animation:lfEje .5s calc(var(--i)*.22s + .2s) cubic-bezier(.2,.8,.2,1) both}
+.lf-adh-lineas div{display:grid;grid-template-columns:150px 1fr 42px;align-items:center;gap:10px;font-size:11.5px;color:var(--gray-800);
+  animation:lfDer .45s calc(var(--i)*.18s + 1.4s) cubic-bezier(.2,.8,.2,1) both}
+.lf-adh-lineas b{position:relative;height:9px;border-radius:5px;background:var(--gray-200);overflow:hidden}
+.lf-adh-lineas b i{position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:5px;background:var(--c);transform-origin:left;animation:lfEje .8s calc(var(--i)*.18s + 1.6s) cubic-bezier(.2,.8,.2,1) both}
+.lf-adh-lineas em{font-style:normal;font-weight:800;color:var(--c);text-align:right;animation:lfPop .35s calc(var(--i)*.18s + 2.1s) both}
+
+/* 4 · Notes & alerts */
+.lf-linea{position:relative;width:100%;max-width:560px;height:34px}
+.lf-linea-eje{position:absolute;left:0;right:0;top:10px;border-top:2px solid var(--gray-300);transform-origin:left;animation:lfEje .8s .1s ease both}
+.lf-hito{position:absolute;left:var(--x);top:3px;display:flex;flex-direction:column;align-items:center;gap:3px;animation:lfPop .4s calc(var(--i)*.15s + .5s) both}
+.lf-hito i{width:14px;height:14px;border-radius:50%;background:var(--white);border:3px solid var(--blue)}
+.lf-hito small{font-size:9.5px;font-weight:600;color:var(--gray-500)}
+.lf-hito-hoy i{border-color:var(--amber);background:var(--amber);animation:lfLatido 1.4s 1.2s ease-out infinite}.lf-hito-hoy small{color:#B45309}
+.lf-alertas{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:600px}
+.lf-alertas div{display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:8px;background:var(--white);border:1px solid var(--gray-200);border-left:4px solid var(--c);font-size:11.5px;
+  animation:lfDer .5s calc(var(--i)*.3s + 1s) cubic-bezier(.2,.8,.2,1) both}
+.lf-alertas b{color:var(--gray-900)}.lf-alertas small{color:var(--gray-600);font-size:10.5px}
+.lf-canales{display:flex;gap:8px}.lf-canales span{padding:3px 10px;border-radius:12px;font-size:10.5px;font-weight:700;color:var(--gray-800);background:var(--white);border:1px solid var(--gray-200);animation:lfPop .4s 2.6s both}
+.lf-canales span+span{animation-delay:2.75s}
+
+/* 5 · Flows & revenue */
+.lf-mov{display:flex;align-items:flex-end;gap:22px;width:100%;max-width:620px}
+.lf-mov-graf{flex:1;display:flex;flex-direction:column;gap:4px}
+.lf-mov-barras{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;gap:3px;height:140px;padding-bottom:2px;border-bottom:1px solid var(--gray-300)}
+.lf-mov-barras span{height:var(--h);border-radius:3px 3px 0 0;background:var(--green);transform-origin:bottom;animation:lfCrece .6s calc(var(--i)*.12s + .2s) cubic-bezier(.2,.8,.2,1) both}
+.lf-mov-barras span.v{background:var(--red);opacity:.75;margin-right:5px}
+.lf-mov-meses{display:grid;grid-template-columns:repeat(6,1fr);font-size:9.5px;color:var(--gray-500);text-align:center}
+.lf-mov-ley{display:flex;gap:12px;font-size:10px;color:var(--gray-600)}
+.lf-mov-ley span{display:inline-flex;align-items:center;gap:4px}.lf-mov-ley span::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--c)}
+.lf-mov-kpis{display:flex;flex-direction:column;gap:8px;width:200px}
+.lf-mov-kpis div{padding:8px 12px;border-radius:10px;background:var(--white);border:1px solid var(--gray-200);border-left:4px solid var(--c);animation:lfPop .45s calc(var(--i)*.2s + 1s) cubic-bezier(.3,1.5,.5,1) both}
+.lf-mov-kpis b{display:block;font-size:16px;font-weight:800;color:var(--gray-900)}.lf-mov-kpis small{font-size:10.5px;color:var(--gray-600);line-height:1.3;display:block}
+
+/* 6 · AI agent */
+.lf-chat{display:flex;flex-direction:column;gap:8px;width:100%;max-width:600px}
+.lf-msg{max-width:88%;padding:8px 12px;border-radius:12px;font-size:12px;line-height:1.45}
+.lf-msg-yo{align-self:flex-end;color:#fff;background:linear-gradient(135deg,#3B82F6,#1D4ED8);border-bottom-right-radius:4px;animation:lfSube .4s .2s both}
+.lf-herr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lf-herr>span:not(.lf-bot){padding:2px 9px;border-radius:10px;font-size:10px;font-weight:700;color:var(--navy-900);background:var(--navy-50);animation:lfPop .35s calc(var(--i)*.18s + .9s) both}
+.lf-bot{position:relative;width:30px;height:30px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#3B82F6,#1D4ED8);animation:lfPop .35s .7s both}
+.lf-bot svg{width:17px;height:17px}
+.lf-bot-anillo{position:absolute;inset:-4px;border-radius:13px;border:2px solid var(--navy-700);animation:lfAnillo 1.4s .8s ease-out infinite}
+.lf-msg-ia{align-self:flex-start;display:flex;flex-direction:column;gap:3px;color:var(--gray-800);background:var(--white);border:1px solid var(--gray-200);border-bottom-left-radius:4px;animation:lfSube .4s 1.8s both}
+.lf-msg-ia span{animation:lfSube .4s calc(var(--i)*.3s + 2s) both}
+.lf-pie{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lf-accion{padding:6px 12px;border-radius:10px;font-size:11.5px;font-weight:700;color:var(--navy-900);background:var(--navy-50);border:1px dashed var(--navy-700);animation:lfPop .45s 3.4s cubic-bezier(.3,1.5,.5,1) both}
+.lf-accion small{font-weight:600;color:var(--gray-600)}
+.lf-meta{font-size:10.5px;font-weight:600;color:var(--gray-500);animation:lfSube .4s 3.6s both}
+
+@keyframes lfSube{from{opacity:0;transform:translateY(14px)}}
+@keyframes lfPop{from{opacity:0;transform:scale(.4)}}
+@keyframes lfDer{from{opacity:0;transform:translateX(30px)}}
+@keyframes lfPulso{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}100%{box-shadow:0 0 0 10px rgba(37,99,235,0)}}
+@keyframes lfLlena{to{width:100%}}
+@keyframes lfCrece{from{transform:scaleY(0)}}
+@keyframes lfTipea{to{max-width:16ch}}
+@keyframes lfParpadea{50%{opacity:0}}
+@keyframes lfSeg{from{stroke-dasharray:0 100}}
+@keyframes lfEje{from{transform:scaleX(0)}}
+@keyframes lfLatido{0%{box-shadow:0 0 0 0 rgba(245,158,11,.6)}100%{box-shadow:0 0 0 10px rgba(245,158,11,0)}}
+@keyframes lfAnillo{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+
+@media (max-width:720px){
+  body{padding:10px}
+  .lf{padding:18px 14px 14px}
+  .lf-escenario{height:520px}
+  .lf-pasos{grid-template-columns:repeat(3,1fr);row-gap:12px}
+  .lf-kpis,.lf-stats{grid-template-columns:repeat(2,1fr)}
+  .lf-lista,.lf-alertas{grid-template-columns:1fr}
+  .lf-ficha{flex-direction:column;align-items:flex-start}
+  .lf-mov{flex-direction:column;align-items:stretch}.lf-mov-kpis{width:auto}
+  .lf-adh-lineas div{grid-template-columns:110px 1fr 36px;font-size:10.5px}
+  .lf-titulo{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lf,.lf *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+  .lf .lf-paso.activo .lf-paso-barra i{animation-duration:var(--dur,5s)!important}
+}
+</style>
+</head>
+<body>
+<div class="lf" id="lf">
+  <div class="lf-cab">
+    <span class="lf-eyebrow"><span class="lf-pulso"></span><span id="lf-eyebrow"></span></span>
+    <h3 class="lf-titulo" id="lf-titulo"></h3>
+    <p class="lf-texto" id="lf-texto"></p>
+  </div>
+  <div class="lf-escenario" id="lf-escenario"></div>
+  <ol class="lf-pasos" id="lf-pasos"></ol>
+</div>
+
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var lang = (qs.get('lang') || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+  document.documentElement.lang = lang;
+
+  // All figures are illustrative.
+  var D = {
+    es: {
+      eyebrow: 'Qué puedes hacer en la plataforma',
+      pasos: [
+        { corto: 'Mi Día', titulo: 'Tu día, resumido al entrar', texto: 'Patrimonio, clientes, flujos y alertas de tu cartera en una sola vista, con los vencimientos, los eventos del calendario económico y los clientes que requieren atención hoy.' },
+        { corto: 'Clientes', titulo: 'Cada cliente en 360°', texto: 'Busca un cliente o household y ve su patrimonio, retorno, riesgo y composición por clase de activo. Cada usuario ve solo los clientes de su perfil.' },
+        { corto: 'Adherencia', titulo: 'Adherencia por línea de producto', texto: 'Clasifica cada posición (recomendada, notas, caja o no recomendada) y mide cuánto del portafolio sigue cada línea de producto, con su evolución trimestral.' },
+        { corto: 'Notas y alertas', titulo: 'Notas estructuradas y alertas', texto: 'Sigue vencimientos de notas, stop loss, concentración y desvíos de la asignación objetivo. Las alertas llegan por correo y chat a quien corresponde.' },
+        { corto: 'Movimientos', titulo: 'Movimientos e ingresos', texto: 'Compras y ventas por mes, flujo neto, ingresos por comisión y sales credit, y cuánto de lo transado sigue la estrategia recomendada.' },
+        { corto: 'Agente IA', titulo: 'Un agente que trabaja contigo', texto: 'Pregúntale en lenguaje natural: cruza todos los paneles, te entrega un briefing y prepara correos o propuestas. Nada se envía sin tu confirmación.' }
+      ],
+      s1: { saludo: 'Buenos días · <b>tu cartera hoy</b>',
+        kpis: [['US$ 250 MM','Patrimonio','blue'],['120','Clientes','green'],['6','Alertas','red'],['+7,8%','Retorno en el año','green'],['+US$ 4,2 MM','Flujo neto del mes','blue'],['3','Propuestas por enviar','amber']],
+        lista: [['amber','Nota estructurada vence en 5 días · 3 clientes'],['blue','Calendario: inflación EE.UU. el jueves'],['red','2 clientes superan su umbral de pérdida'],['green','5 portafolios con desvío > 5% · rebalanceo sugerido']] },
+      s2: { buscar: 'Cliente Ejemplo', nom: 'Cliente Ejemplo', seg: 'Banca Privada', aum: 'US$ 2,5 MM', up: '▲ 6,4% en el año',
+        ley: ['Renta fija 42%','Renta variable 30%','Notas 18%','Caja 10%'],
+        stats: [['Moderado','Perfil de riesgo'],['1,12','Sharpe 12m'],['8,4%','Volatilidad'],['−6,1%','Máx. caída']],
+        candado: '🔒 Cada usuario ve solo los clientes de su perfil' },
+      s3: { clasif: '1 · Se clasifica cada posición del portafolio',
+        ley: ['Recomendados 46%','Notas 18%','Caja y depósitos 12%','No recomendados 24%'],
+        lineas: '2 · Adherencia por línea de producto',
+        l: [['Portafolio Global',86],['Acciones EE.UU.',72],['Sectorial',64],['Fondos Recomendados',91],['Ideas de Inversión',40]],
+        chips: ['Adherencia total 74%','▲ 6 pts vs trimestre anterior','38 portafolios revisados'] },
+      s4: { hitos: ['nov','vence','ene','mar'],
+        chips: ['14 notas en seguimiento','US$ 18 MM nocional','4 alertas activas'],
+        al: [['amber','Vencimiento de nota','Autocall · 3 clientes · 28-nov'],['red','Stop loss','Acción −18% bajo su costo'],['blue','Concentración','Un emisor supera el 20%'],['green','Desvío de asignación','5 portafolios fuera de banda']],
+        canales: ['✉️ Correo','💬 Chat'] },
+      s5: { meses: ['jun','jul','ago','sep','oct','nov'], ley: ['Compras','Ventas'],
+        kpis: [['78%','de las compras alineadas a la estrategia','green'],['+US$ 21 MM','flujo neto del año','blue'],['US$ 1,3 MM','comisión + sales credit en el año','amber']],
+        chips: ['Flujos','Ingresos','Ejecución de la estrategia','Comportamiento'] },
+      s6: { yo: '¿Qué es lo más relevante para empezar el día?', herr: ['Mi Día','Alertas','Adherencia','Movimientos'],
+        ia: ['1. Vence una nota de 3 clientes el 28-nov.','2. Dos clientes superan su stop loss.','3. Jueves: inflación EE.UU. — revisar duración.','4. 5 portafolios fuera de banda: propuesta lista.'],
+        accion: '✉️ Redactar correo al banquero', accionSm: '· requiere tu confirmación', meta: 'Briefing en 8 s · 4 paneles consultados' }
+    },
+    en: {
+      eyebrow: 'What you can do in the platform',
+      pasos: [
+        { corto: 'My Day', titulo: 'Your day, summarized at login', texto: 'AUM, clients, flows and alerts for your book in a single view, with upcoming maturities, economic-calendar events and the clients that need attention today.' },
+        { corto: 'Clients', titulo: 'Every client in 360°', texto: 'Search a client or household and see their AUM, return, risk and asset-class mix. Each user only sees the clients in their own book.' },
+        { corto: 'Adherence', titulo: 'Adherence by product line', texto: 'Classify every position (recommended, notes, cash or not recommended) and measure how much of the portfolio follows each product line, with its quarterly trend.' },
+        { corto: 'Notes & alerts', titulo: 'Structured notes and alerts', texto: 'Track note maturities, stop losses, concentration and drift from target allocation. Alerts reach the right person by email and chat.' },
+        { corto: 'Flows', titulo: 'Flows and revenue', texto: 'Monthly buys and sells, net flows, commission and sales-credit revenue, and how much of the trading follows the recommended strategy.' },
+        { corto: 'AI agent', titulo: 'An agent that works with you', texto: 'Ask in plain language: it cross-checks every panel, delivers a briefing and drafts emails or proposals. Nothing is sent without your confirmation.' }
+      ],
+      s1: { saludo: 'Good morning · <b>your book today</b>',
+        kpis: [['US$ 250M','AUM','blue'],['120','Clients','green'],['6','Alerts','red'],['+7.8%','YTD return','green'],['+US$ 4.2M','Net flows this month','blue'],['3','Proposals to send','amber']],
+        lista: [['amber','Structured note matures in 5 days · 3 clients'],['blue','Calendar: US inflation print on Thursday'],['red','2 clients breach their loss threshold'],['green','5 portfolios drifted > 5% · rebalance suggested']] },
+      s2: { buscar: 'Example Client', nom: 'Example Client', seg: 'Private Banking', aum: 'US$ 2.5M', up: '▲ 6.4% YTD',
+        ley: ['Fixed income 42%','Equities 30%','Notes 18%','Cash 10%'],
+        stats: [['Moderate','Risk profile'],['1.12','12m Sharpe'],['8.4%','Volatility'],['−6.1%','Max drawdown']],
+        candado: '🔒 Each user only sees the clients in their book' },
+      s3: { clasif: '1 · Every position is classified',
+        ley: ['Recommended 46%','Notes 18%','Cash & deposits 12%','Not recommended 24%'],
+        lineas: '2 · Adherence by product line',
+        l: [['Global Portfolio',86],['US Equities',72],['Sector',64],['Recommended Funds',91],['Investment Ideas',40]],
+        chips: ['Overall adherence 74%','▲ 6 pts vs last quarter','38 portfolios reviewed'] },
+      s4: { hitos: ['Nov','matures','Jan','Mar'],
+        chips: ['14 notes tracked','US$ 18M notional','4 active alerts'],
+        al: [['amber','Note maturity','Autocall · 3 clients · Nov 28'],['red','Stop loss','Stock −18% below cost'],['blue','Concentration','One issuer above 20%'],['green','Allocation drift','5 portfolios outside band']],
+        canales: ['✉️ Email','💬 Chat'] },
+      s5: { meses: ['Jun','Jul','Aug','Sep','Oct','Nov'], ley: ['Buys','Sells'],
+        kpis: [['78%','of buys aligned with the strategy','green'],['+US$ 21M','net flows YTD','blue'],['US$ 1.3M','commission + sales credit YTD','amber']],
+        chips: ['Flows','Revenue','Strategy execution','Behavior'] },
+      s6: { yo: "What's most relevant to start the day?", herr: ['My Day','Alerts','Adherence','Flows'],
+        ia: ['1. A note held by 3 clients matures on Nov 28.','2. Two clients breach their stop loss.','3. Thursday: US inflation — review duration.','4. 5 portfolios outside band: proposal ready.'],
+        accion: '✉️ Draft email to the banker', accionSm: '· requires your confirmation', meta: 'Briefing in 8 s · 4 panels checked' }
+    }
+  };
+  var t = D[lang];
+  var C = { blue: 'var(--blue)', green: 'var(--green)', red: 'var(--red)', amber: 'var(--amber)', slate: 'var(--slate)', violet: 'var(--violet)' };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var s1 = '<div class="lf-esc"><div class="lf-saludo">' + t.s1.saludo + '</div>' +
+    '<div class="lf-kpis">' + t.s1.kpis.map(function (k, i) { return '<div style="--i:' + i + ';--c:' + C[k[2]] + '"><b>' + esc(k[0]) + '</b><small>' + esc(k[1]) + '</small></div>'; }).join('') + '</div>' +
+    '<div class="lf-lista">' + t.s1.lista.map(function (k, i) { return '<div style="--i:' + i + '"><span class="lf-dot" style="--c:' + C[k[0]] + '"></span>' + esc(k[1]) + '</div>'; }).join('') + '</div></div>';
+
+  var dona = [['blue',42,25],['green',30,-17],['amber',18,-47],['slate',10,-65]];
+  var ley2 = ['blue','green','amber','slate'];
+  var s2 = '<div class="lf-esc">' +
+    '<div class="lf-buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="lf-tipea">' + esc(t.s2.buscar) + '</span><span class="lf-cursor"></span></div>' +
+    '<div class="lf-ficha"><svg class="lf-dona" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#E2E8F0" stroke-width="6"/>' +
+    dona.map(function (d, i) { return '<circle class="lf-seg" cx="21" cy="21" r="15.9" fill="none" stroke="' + C[d[0]] + '" stroke-width="6" stroke-dasharray="' + d[1] + ' ' + (100 - d[1]) + '" stroke-dashoffset="' + d[2] + '" style="--i:' + i + '"/>'; }).join('') +
+    '</svg><div class="lf-ficha-datos"><div class="lf-ficha-nom">' + esc(t.s2.nom) + '<small>' + esc(t.s2.seg) + '</small></div>' +
+    '<div class="lf-ficha-num"><b>' + esc(t.s2.aum) + '</b><span class="lf-up">' + esc(t.s2.up) + '</span></div>' +
+    '<div class="lf-leyenda">' + t.s2.ley.map(function (l, i) { return '<span style="--c:' + C[ley2[i]] + '">' + esc(l) + '</span>'; }).join('') + '</div></div></div>' +
+    '<div class="lf-stats">' + t.s2.stats.map(function (s, i) { return '<div style="--i:' + i + '"><b>' + esc(s[0]) + '</b><small>' + esc(s[1]) + '</small></div>'; }).join('') + '</div>' +
+    '<div class="lf-candado">' + esc(t.s2.candado) + '</div></div>';
+
+  var clas = [[46,'green'],[18,'violet'],[12,'slate'],[24,'red']];
+  var s3 = '<div class="lf-esc lf-esc-adh"><div class="lf-clasif"><small>' + esc(t.s3.clasif) + '</small><div class="lf-clasif-barra">' +
+    clas.map(function (c, i) { return '<span style="--w:' + c[0] + '%;--i:' + i + ';--c:' + C[c[1]] + '"></span>'; }).join('') + '</div>' +
+    '<div class="lf-leyenda">' + t.s3.ley.map(function (l, i) { return '<span style="--c:' + C[clas[i][1]] + '">' + esc(l) + '</span>'; }).join('') + '</div></div>' +
+    '<div class="lf-adh-lineas"><small>' + esc(t.s3.lineas) + '</small>' +
+    t.s3.l.map(function (l, i) { var col = l[1] >= 80 ? 'green' : (l[1] >= 60 ? 'amber' : 'red'); return '<div style="--p:' + l[1] + '%;--i:' + i + ';--c:' + C[col] + '"><span>' + esc(l[0]) + '</span><b><i></i></b><em>' + l[1] + '%</em></div>'; }).join('') +
+    '</div><div class="lf-chips" style="--d:2.6s">' + t.s3.chips.map(function (c, i) { return '<span' + (i === 1 ? ' class="ok"' : '') + '>' + esc(c) + '</span>'; }).join('') + '</div></div>';
+
+  var hx = [8, 30, 56, 82];
+  var s4 = '<div class="lf-esc"><div class="lf-chips" style="--d:.2s">' + t.s4.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
+    '<div class="lf-linea"><span class="lf-linea-eje"></span>' + t.s4.hitos.map(function (h, i) { return '<span class="lf-hito' + (i === 1 ? ' lf-hito-hoy' : '') + '" style="--x:' + hx[i] + '%;--i:' + i + '"><i></i><small>' + esc(h) + '</small></span>'; }).join('') + '</div>' +
+    '<div class="lf-alertas">' + t.s4.al.map(function (a, i) { return '<div style="--i:' + i + ';--c:' + C[a[0]] + '"><b>' + esc(a[1]) + '</b><small>' + esc(a[2]) + '</small></div>'; }).join('') + '</div>' +
+    '<div class="lf-canales">' + t.s4.canales.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div></div>';
+
+  var buys = [55, 72, 48, 86, 64, 78], sells = [30, 40, 52, 35, 28, 44];
+  var s5 = '<div class="lf-esc"><div class="lf-mov"><div class="lf-mov-graf"><div class="lf-mov-barras" aria-hidden="true">' +
+    buys.map(function (b, i) { return '<span style="--h:' + b + '%;--i:' + i + '"></span><span class="v" style="--h:' + sells[i] + '%;--i:' + i + '"></span>'; }).join('') + '</div>' +
+    '<div class="lf-mov-meses">' + t.s5.meses.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' +
+    '<div class="lf-mov-ley"><span style="--c:var(--green)">' + esc(t.s5.ley[0]) + '</span><span style="--c:var(--red)">' + esc(t.s5.ley[1]) + '</span></div></div>' +
+    '<div class="lf-mov-kpis">' + t.s5.kpis.map(function (k, i) { return '<div style="--i:' + i + ';--c:' + C[k[2]] + '"><b>' + esc(k[0]) + '</b><small>' + esc(k[1]) + '</small></div>'; }).join('') + '</div></div>' +
+    '<div class="lf-chips" style="--d:1.8s">' + t.s5.chips.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div></div>';
+
+  var bot = '<span class="lf-bot"><span class="lf-bot-anillo"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/></svg></span>';
+  var s6 = '<div class="lf-esc"><div class="lf-chat"><div class="lf-msg lf-msg-yo">' + esc(t.s6.yo) + '</div>' +
+    '<div class="lf-herr">' + bot + t.s6.herr.map(function (h, i) { return '<span style="--i:' + i + '">' + esc(h) + '</span>'; }).join('') + '</div>' +
+    '<div class="lf-msg lf-msg-ia">' + t.s6.ia.map(function (m, i) { return '<span style="--i:' + i + '">' + esc(m) + '</span>'; }).join('') + '</div>' +
+    '<div class="lf-pie"><div class="lf-accion">' + esc(t.s6.accion) + ' <small>' + esc(t.s6.accionSm) + '</small></div><span class="lf-meta">' + esc(t.s6.meta) + '</span></div></div></div>';
+
+  document.getElementById('lf-eyebrow').textContent = t.eyebrow;
+  document.getElementById('lf-escenario').innerHTML = s1 + s2 + s3 + s4 + s5 + s6;
+
+  var DUR = 6400, actual = -1;
+  function mostrar(i) {
+    var escs = document.querySelectorAll('.lf-esc'), pasos = document.querySelectorAll('.lf-paso');
+    actual = (i + t.pasos.length) % t.pasos.length;
+    var p = t.pasos[actual];
+    escs.forEach(function (e, j) { e.classList.toggle('activa', j === actual); });
+    pasos.forEach(function (li, j) { li.classList.toggle('hecho', j < actual); li.classList.remove('activo'); });
+    var act = pasos[actual]; void act.offsetWidth; act.classList.add('activo');
+    ['lf-titulo', 'lf-texto'].forEach(function (id) { var el = document.getElementById(id); el.classList.remove('cambia'); void el.offsetWidth; el.classList.add('cambia'); });
+    document.getElementById('lf-titulo').textContent = p.titulo;
+    document.getElementById('lf-texto').textContent = p.texto;
+  }
+  var ol = document.getElementById('lf-pasos');
+  ol.innerHTML = t.pasos.map(function (p, i) {
+    return '<li class="lf-paso" style="--dur:' + DUR + 'ms"><button type="button" data-paso="' + i + '"><span class="lf-paso-barra"><i></i></span><span class="lf-paso-num">0' + (i + 1) + '</span><span class="lf-paso-txt">' + esc(p.corto) + '</span></button></li>';
+  }).join('');
+  ol.addEventListener('click', function (e) { var b = e.target.closest('[data-paso]'); if (b) mostrar(Number(b.dataset.paso)); });
+  ol.addEventListener('animationend', function (e) { if (e.animationName === 'lfLlena' && e.target.closest('.lf-paso.activo')) mostrar(actual + 1); });
+  var start = Number(qs.get('step'));
+  mostrar(isNaN(start) ? 0 : start);
+})();
+</script>
+</body>
+</html>

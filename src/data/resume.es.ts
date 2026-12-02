@@ -88,6 +88,8 @@ export const resumeEs: ResumeData = {
     },
     {
       title: "International Investment Platform",
+      image: "/images/intl-platform.png",
+      animation: "/animations/intl-platform.html",
       description: "Plataforma de gestión de inversiones integral (end-to-end) que consolida portafolios multiactivo integrando los datos de custodia de Pershing (el custodio de Bank of New York). Unifica gestión de portafolios, rebalanceo y reportería interactiva en una sola interfaz.",
       tech: ["Gestión de Portafolios", "Integración Pershing", "Rebalanceo", "Reportería Interactiva", "Multiactivo", "Automatización de Datos"],
       categories: ["web-app"],

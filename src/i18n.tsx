@@ -40,6 +40,8 @@ const enStrings = {
     demoSoon: 'Demo Soon',
     videoDemo: 'Video Demo',
     watchDemo: 'Watch Demo',
+    viewAnimation: 'View animation',
+    animationBadge: 'Animated walkthrough',
   },
   education: { kicker: 'Education, Certifications & Awards', title: 'Academic Background', eduSubhead: 'Education', certsSubhead: 'Certifications', awardsTitle: 'Awards & Recognition', projectLabel: 'Project:' },
   interests: {
@@ -109,6 +111,8 @@ const esStrings: UIStrings = {
     demoSoon: 'Demo Pronto',
     videoDemo: 'Demo en Video',
     watchDemo: 'Ver Demo',
+    viewAnimation: 'Ver animación',
+    animationBadge: 'Recorrido animado',
   },
   education: { kicker: 'Educación, Certificaciones y Premios', title: 'Formación Académica', eduSubhead: 'Educación', certsSubhead: 'Certificaciones', awardsTitle: 'Premios y Reconocimientos', projectLabel: 'Proyecto:' },
   interests: {
