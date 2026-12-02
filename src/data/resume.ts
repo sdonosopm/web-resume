@@ -123,6 +123,7 @@ export const projects: Project[] = [
   {
     title: "Multi-Family Office Platform",
     image: "/images/mfo-platform.png",
+    animation: "/animations/mfo-platform.html",
     description: "White-label reporting platform for Multi-Family Offices and their end clients. Consolidates portfolios across custodians, tracks holdings, calculates performance metrics (TWR, IRR, Sharpe), and delivers role-based dashboards for advisors and clients.",
     tech: ["Wealth Management", "Portfolio Analytics", "Multi-Custodian", "White Label", "Reporting", "Compliance"],
     categories: ["web-app"],
@@ -151,6 +152,7 @@ export const projects: Project[] = [
     hasDemo: false,
     demoPath: "/demos/moneda-nav",
     image: "/images/cfi-platform.png",
+    animation: "/animations/fund-platform.html",
     videoId: "",
   },
   {

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund Platform — Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F9FAFB;--card:#fff;--fg:#020817;--muted:#F1F5F9;--mfg:#64748B;--border:#E2E8F0;
+  --primary:#2563EB;--gain:#22C55E;--gain-d:#16A34A;--loss:#EF4444;--warn:#F59E0B;
+  --side-fg:#253250;--side-mut:#6B7590;
+  --g-res:hsl(210 90% 66%);--g-fon:hsl(158 64% 52%);--g-met:hsl(266 85% 72%);--g-her:hsl(38 92% 58%);--g-mer:hsl(344 84% 68%);
+  --s1:#1E7BF2;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s7:#4a3aa7;
+  --grad:linear-gradient(90deg,#1F7BF3,#4354EF);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);font-size:13px}
+.app{display:flex;height:100vh;min-height:560px}
+
+/* Sidebar = step navigation */
+.side{width:212px;flex:none;background:#fff;border-right:1px solid hsl(214 32% 90%);display:flex;flex-direction:column;padding:14px 10px;gap:2px;overflow:hidden}
+.logo{display:flex;align-items:center;gap:9px;padding:8px 10px;margin-bottom:10px;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid var(--border)}
+.logo svg{width:30px;height:30px;flex:none}
+.logo b{font-size:17px;font-weight:600;letter-spacing:-.3px;color:#061C46}.logo b span{font-weight:800}
+.grp{font-size:9.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:9px 10px 3px;color:var(--c)}
+.it{position:relative;display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px;border:0;background:none;border-radius:6px;font:inherit;font-size:12.5px;color:var(--side-fg);text-align:left;cursor:pointer;overflow:hidden;transition:background .25s,color .25s,box-shadow .25s}
+.it svg{width:15px;height:15px;flex:none;color:var(--c);transition:color .25s}
+.it:hover{background:rgba(31,123,243,.12)}
+.it.on{background:var(--grad);color:#fff;box-shadow:0 2px 8px rgba(31,123,243,.38)}
+.it.on svg{color:#fff}
+.it .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:rgba(255,255,255,.85)}
+.it.on .bar{animation:fill var(--dur,6s) linear forwards}
+.app:hover .it.on .bar{animation-play-state:paused}
+.side-foot{margin-top:auto;padding:8px 10px;font-size:10px;color:var(--side-mut)}
+
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:42px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:0 20px;border-bottom:1px solid var(--border);background:rgba(249,250,251,.85)}
+.top .bell{position:relative;width:16px;height:16px;color:var(--mfg)}
+.top .bell i{position:absolute;top:-6px;right:-9px;font-style:normal;font-size:8.5px;font-weight:700;color:#fff;background:var(--loss);border-radius:8px;padding:1px 4px}
+.top small{font-size:10px;font-weight:600;letter-spacing:1px;color:var(--mfg)}
+.seg{display:flex;border:1px solid var(--border);border-radius:7px;padding:2px;background:#fff}
+.seg span{padding:2px 8px;font-size:10.5px;color:var(--side-fg);border-radius:5px}.seg span:first-child{background:var(--primary);color:#fff;font-weight:600}
+.demo-tag{margin-right:auto;font-size:10px;font-weight:600;color:var(--mfg);background:var(--muted);padding:3px 8px;border-radius:10px}
+.content{flex:1;min-height:0;padding:16px 22px 14px;display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;align-items:center;gap:12px}
+.ph-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--c);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent))}
+.ph-ic svg{width:20px;height:20px}
+.ph h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.4px}
+.ph p{margin:2px 0 0;font-size:12px;color:var(--mfg);max-width:640px}
+.ph.cambia h1{animation:tin .5s both}.ph.cambia p{animation:tin .5s .08s both}
+.stage{position:relative;flex:1;min-height:0}
+.esc{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .35s,transform .35s,visibility .35s}
+.esc.activa{opacity:1;visibility:visible;transform:none}
+.esc:not(.activa),.esc:not(.activa) *{animation-name:none!important}
+
+/* Building blocks */
+.row{display:grid;gap:10px}
+.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-left:3px solid var(--c);border-radius:8px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05);animation:pop .45s calc(var(--i,0)*.1s + .1s) cubic-bezier(.3,1.4,.5,1) both}
+.kpi::after{content:'';position:absolute;top:-22px;right:-22px;width:64px;height:64px;border-radius:50%;background:color-mix(in srgb,var(--c) 8%,transparent)}
+.kpi small{display:block;font-size:9.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--mfg)}
+.kpi b{display:block;font-size:19px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi em{display:block;font-style:normal;font-size:10.5px;color:var(--mfg);margin-top:2px}
+.up{color:var(--gain-d)!important}.dn{color:var(--loss)!important}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:10px 12px;min-width:0;animation:tin .5s calc(var(--i,0)*.12s + .45s) both}
+.card h3{margin:0 0 8px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.hb{display:grid;grid-template-columns:1fr 96px 52px;align-items:center;gap:6px;font-size:10.5px;color:var(--side-fg);padding:2.5px 0;animation:tin .4s calc(var(--i,0)*.08s + .7s) both}
+.hb span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb i{display:block;height:9px;border-radius:2px;width:var(--w);background:var(--c);transform-origin:left;animation:ex .7s calc(var(--i,0)*.08s + .8s) cubic-bezier(.2,.8,.2,1) both}
+.hb em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);animation:tin .4s .05s both}
+.tabs span{padding:6px 11px;font-size:11.5px;color:var(--mfg);border-radius:6px 6px 0 0}
+.tabs span.on{background:var(--grad);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:10.5px;font-weight:600;background:color-mix(in srgb,var(--c,#2563EB) 12%,transparent);color:color-mix(in srgb,var(--c,#2563EB) 80%,#000);animation:pop .35s calc(var(--i,0)*.1s + var(--d,.9s)) both}
+.sel{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--mfg);animation:tin .4s calc(var(--i,0)*.08s + .1s) both}
+.sel div{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:6px;padding:5px 8px;font-size:11.5px;color:var(--fg);min-width:120px}
+.sel div::after{content:'▾';margin-left:auto;color:var(--mfg)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px}
+th{font-size:10px;font-weight:600;text-align:left;color:var(--side-fg);background:var(--muted);padding:6px 8px;white-space:nowrap}
+th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+td{padding:6px 8px;border-bottom:1px solid var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{animation:tin .4s calc(var(--i,0)*.1s + .55s) both}
+.num{text-align:right}
+.mono{font-size:9px;color:var(--mfg);display:block}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600}
+.b-g{background:rgba(34,197,94,.12);color:var(--gain-d)}.b-r{background:rgba(239,68,68,.1);color:#DC2626}.b-a{background:rgba(245,158,11,.14);color:#B45309}.b-b{background:rgba(14,165,233,.14);color:#0369A1}
+.pbar{display:inline-block;width:54px;height:6px;border-radius:3px;background:var(--muted);vertical-align:middle;margin-left:6px;overflow:hidden}
+.pbar i{display:block;height:100%;width:var(--w);background:var(--c);transform-origin:left;animation:ex .7s calc(var(--i,0)*.1s + .8s) both}
+svg.ch{width:100%;height:100%;overflow:visible}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .5s cubic-bezier(.4,0,.2,1) forwards}
+.area{opacity:0;animation:fade .8s 1.6s forwards}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mlist div{display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;border-radius:7px;background:var(--muted);font-size:11px;color:var(--side-fg);animation:tin .4s calc(var(--i,0)*.12s + .9s) both}
+.mlist b{font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
+.vbars{display:flex;align-items:center;gap:5px;height:100%;position:relative}
+.vbars::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--border)}
+.vbars span{flex:1;position:relative;height:100%}
+.vbars span i{position:absolute;left:0;right:0;border-radius:3px;animation:gy .6s calc(var(--i)*.07s + .5s) cubic-bezier(.2,.8,.2,1) both}
+.vbars span i.p{bottom:50%;height:var(--h);background:var(--gain);transform-origin:bottom}
+.vbars span i.n{top:50%;height:var(--h);background:var(--loss);transform-origin:top;opacity:.85}
+.xl{display:flex;gap:5px;font-size:9px;color:var(--mfg)}.xl span{flex:1;text-align:center}
+.dona{width:118px;height:118px;transform:rotate(-90deg);flex:none}
+.seg-a{animation:sega .8s calc(var(--i)*.15s + .6s) cubic-bezier(.2,.8,.2,1) both}
+.leg{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--side-fg)}
+.leg span{display:flex;align-items:center;gap:6px;animation:tin .35s calc(var(--i,0)*.1s + 1s) both}.leg span::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--c)}
+.leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.chat{display:flex;flex-direction:column;gap:9px;max-width:680px;margin:0 auto;width:100%}
+.msg{padding:9px 13px;border-radius:12px;font-size:12px;line-height:1.5;max-width:86%}
+.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:4px;animation:tin .4s .2s both}
+.ai{align-self:flex-start;background:#fff;border:1px solid var(--border);border-bottom-left-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.05);animation:tin .4s 1.7s both}
+.ai span{display:block;animation:tin .35s calc(var(--i)*.35s + 1.9s) both}
+.ai b{font-variant-numeric:tabular-nums}
+.orb{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#9CC8FF,#2563EB 55%,#4354EF);box-shadow:0 0 0 0 rgba(37,99,235,.5);animation:pop .4s .6s both,ring 1.6s 1s infinite}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;animation:tin .4s 3.6s both}
+.btn{padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:600;border:1px dashed var(--primary);color:#1D4ED8;background:rgba(37,99,235,.07)}
+.note{font-size:10.5px;color:var(--mfg)}
+.tl{display:flex;flex-direction:column;gap:0;position:relative;padding-left:16px}
+.tl::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;border-left:2px solid var(--border)}
+.tl div{position:relative;padding:5px 0 7px;animation:tin .4s calc(var(--i)*.22s + .4s) both}
+.tl div::before{content:'';position:absolute;left:-15px;top:9px;width:9px;height:9px;border-radius:50%;background:#fff;border:2.5px solid var(--c)}
+.tl b{font-size:11.5px;display:block}.tl small{font-size:10.5px;color:var(--mfg)}
+.tl em{float:right;font-style:normal;font-size:10px;color:var(--mfg)}
+.pdf{background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 6px 18px -6px rgba(15,23,42,.18);padding:14px 16px;animation:tin .5s .5s both}
+.pdf header{display:flex;align-items:center;gap:8px;border-bottom:2px solid #061C46;padding-bottom:6px;margin-bottom:8px}
+.pdf header b{font-size:12px}.pdf header small{margin-left:auto;font-size:9.5px;color:var(--mfg)}
+.ck{display:flex;align-items:center;gap:7px;font-size:11px;padding:3.5px 0;color:var(--side-fg);animation:tin .35s calc(var(--i)*.2s + .9s) both}
+.ck i{width:14px;height:14px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--gain);color:#fff;font-style:normal;font-size:9px;animation:pop .3s calc(var(--i)*.2s + 1.05s) both}
+
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes fade{to{opacity:1}}
+@keyframes ex{from{transform:scaleX(0)}}
+@keyframes gy{from{transform:scaleY(0)}}
+@keyframes fill{to{width:100%}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes sega{from{stroke-dasharray:0 100}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(37,99,235,.45)}100%{box-shadow:0 0 0 12px rgba(37,99,235,0)}}
+
+@media (max-width:760px){
+  .app{flex-direction:column;height:auto;min-height:100vh}
+  .side{width:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:8px;gap:4px;border-right:0;border-bottom:1px solid var(--border)}
+  .logo,.grp,.side-foot{display:none}
+  .it{width:auto;white-space:nowrap;flex:none}
+  .top{display:none}
+  .content{padding:12px}
+  .stage{min-height:760px}
+  .row{grid-template-columns:1fr 1fr!important}
+  .wide{grid-column:1/-1}
+  .hide-m{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .app *{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+  .app .it.on .bar{animation-duration:var(--dur,6s)!important}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="side" id="side">
+    <div class="logo"><svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="46" fill="#061C46"/><circle cx="66" cy="52" r="15" fill="#0769F5"/><rect x="54" y="80" width="24" height="76" rx="6" fill="#fff"/><path d="M98 52h58v22h-34v24h28v22h-28v36H98z" fill="#fff"/></svg><b>invest<span>Funds</span></b></div>
+  </nav>
+  <div class="main">
+    <div class="top"><span class="demo-tag" id="demo-tag"></span>
+      <svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <small id="cur-lbl"></small><div class="seg"><span>Original</span><span>CLP</span><span>USD</span><span>UF</span></div></div>
+    <div class="content">
+      <div class="ph" id="ph"><div class="ph-ic" id="ph-ic"></div><div><h1 id="ph-t"></h1><p id="ph-p"></p></div></div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var qs=new URLSearchParams(location.search);
+  var ES=(qs.get('lang')||'en').toLowerCase().indexOf('es')===0;
+  document.documentElement.lang=ES?'es':'en';
+  function L(es,en){return ES?es:en}
+  function fmt(n,d){return n.toLocaleString(ES?'es-CL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+  // n = number, d = decimals; prefix/suffix kept outside the counter
+  function C(n,d,pre,suf){return '<span class="cnt" data-v="'+n+'" data-d="'+(d||0)+'" data-p="'+(pre||'')+'" data-s="'+(suf||'')+'">'+(pre||'')+fmt(n,d||0)+(suf||'')+'</span>'}
+  function pct(n,d){return (n>0?'+':'')+fmt(n,d==null?1:d)+'%'}
+
+  var IC={
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    line:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+    table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+    flow:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+    shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>',
+    spark:'<path d="M12 3l1.9 5.8L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.2z"/>',
+    brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
+  };
+  function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>'}
+
+  // ---- Charts (deterministic, illustrative) ----
+  function rng(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646}}
+  function series(n,seed,drift,vol,start){var r=rng(seed),v=start||100,a=[];for(var i=0;i<n;i++){v*=1+drift+(r()-.5)*vol;a.push(v)}return a}
+  function path(a,w,h,min,max){return a.map(function(v,i){return (i?'L':'M')+(i/(a.length-1)*w).toFixed(1)+' '+(h-(v-min)/(max-min)*h).toFixed(1)}).join(' ')}
+  function lineChart(sets,w,h,extra){
+    var all=[].concat.apply([],sets.map(function(s){return s.d})),mn=Math.min.apply(0,all),mx=Math.max.apply(0,all),pad=(mx-mn)*.08;mn-=pad;mx+=pad;
+    var g='<svg class="ch" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1E7BF2" stop-opacity=".22"/><stop offset="1" stop-color="#1E7BF2" stop-opacity="0"/></linearGradient></defs>';
+    for(var k=1;k<4;k++)g+='<line x1="0" x2="'+w+'" y1="'+(h*k/4)+'" y2="'+(h*k/4)+'" stroke="#EEF2F7"/>';
+    sets.forEach(function(s,i){var p=path(s.d,w,h,mn,mx);if(s.area)g+='<path class="area" d="'+p+' L'+w+' '+h+' L0 '+h+'Z" fill="url(#ga)"/>';g+='<path class="draw" pathLength="1" d="'+p+'" fill="none" stroke="'+s.c+'" stroke-width="'+(s.sw||2)+'" vector-effect="non-scaling-stroke"'+(s.dash?' stroke-dasharray="4 3"':'')+' style="animation-delay:'+(.5+i*.25)+'s"/>'});
+    return g+(extra?extra(mn,mx):'')+'</svg>';
+  }
+
+  // ---- Steps ----
+  var G={res:['var(--g-res)',L('Resumen','Overview')],fon:['var(--g-fon)',L('Información de fondos','Fund research')],met:['var(--g-met)',L('Métricas industria','Industry metrics')],her:['var(--g-her)',L('Herramientas','Tools')],mer:['var(--g-mer)',L('Mercado y operación','Market & orders')]};
+  var S=[];
+
+  // 1 · Resumen General
+  S.push({g:'res',ic:'grid',n:L('Resumen General','General Summary'),
+    p:L('Toda la industria de fondos de un vistazo: fondos, series, patrimonio por clase de activo y los movimientos de la semana.','The whole fund industry at a glance: funds, series, AUM by asset class and the week\'s market movers.'),
+    h:'<div class="row" style="grid-template-columns:repeat(4,1fr)">'+
+      '<div class="kpi" style="--c:var(--s1);--i:0"><small>'+L('Fondos monitoreados','Funds tracked')+'</small><b>'+C(1011)+'</b><em>'+L('889 mapeados · 53 administradoras','889 mapped · 53 managers')+'</em></div>'+
+      '<div class="kpi" style="--c:var(--s2);--i:1"><small>'+L('Series vigentes','Active series')+'</small><b>'+C(1957)+'</b><em>'+L('con valor cuota reciente','with a recent NAV')+'</em></div>'+
+      '<div class="kpi" style="--c:var(--s7);--i:2"><small>'+L('Activos totales (AUM)','Total assets (AUM)')+'</small><b>'+C(40.2,1,'$',L(' billones',' tn'))+'</b><em>'+L('CLP · F. Inversión + F. Mutuos','CLP · investment + mutual funds')+'</em></div>'+
+      '<div class="kpi" style="--c:var(--s3);--i:3"><small>'+L('Flujo neto semana','Net flows this week')+'</small><b class="up">'+C(279.8,1,'+$',L(' mil M',' bn'))+'</b><em>▲ '+L('232 fondos con flujo','232 funds with flows')+'</em></div></div>'+
+      '<div class="row" style="grid-template-columns:1.15fr 1fr 1fr;flex:1;min-height:0">'+
+      '<div class="card wide" style="--i:0"><h3><span class="dot" style="--c:var(--s1)"></span>'+L('Activos por clase de activo','AUM by asset class')+'</h3>'+
+        [[L('Alternativos','Alternatives'),54,'var(--s4)','$21,6'],[L('Renta Fija','Fixed Income'),30,'var(--s1)','$12,0'],[L('Renta Variable','Equities'),15,'var(--s3)','$6,2'],[L('Balanceado','Balanced'),1,'var(--s7)','$0,4'],['Cripto',.4,'var(--s5)','$0,0']].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:86px 1fr 40px"><span>'+r[0]+'</span><span><i style="--w:'+Math.max(r[1]*1.7,3)+'%;--c:'+r[2]+'"></i></span><em>'+fmt(r[1],0)+'%</em></div>'}).join('')+
+        '<div class="chips" style="margin-top:8px"><span class="chip" style="--d:1.4s">'+L('5 clases · 25 subclases','5 classes · 25 sub-classes')+'</span></div></div>'+
+      '<div class="card" style="--i:1"><h3><span class="dot" style="--c:var(--gain)"></span>'+L('Mejores retornos 7 días','Best 7-day returns')+'</h3>'+
+        [['Fondo RF Brasil',5.85,100],['ETF Fixed Income BRL',3.93,67],['Fondo Renta Inmob.',3.52,60],['Fondo Índice Brasil',1.8,31],['Fondo Acc. Latam',1.62,28]].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:1fr 70px 44px"><span>'+r[0]+'</span><span><i style="--w:'+r[2]+'%;--c:linear-gradient(90deg,#86EFAC,#22C55E)"></i></span><em class="up">'+pct(r[1],2)+'</em></div>'}).join('')+'</div>'+
+      '<div class="card hide-m" style="--i:2"><h3><span class="dot" style="--c:var(--loss)"></span>'+L('Peores retornos 7 días','Worst 7-day returns')+'</h3>'+
+        [['Fondo Tecnología USA',-3.32,100],['Fondo Táctico Chile',-3.21,96],['Fondo Acciones Chile',-2.33,70],['Fondo Retorno Total',-2.27,68],['Fondo Alta Convicción',-2.07,62]].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:1fr 70px 44px"><span>'+r[0]+'</span><span><i style="--w:'+r[2]+'%;--c:linear-gradient(90deg,#FCA5A5,#EF4444)"></i></span><em class="dn">'+pct(r[1],2)+'</em></div>'}).join('')+'</div></div>'
+  });
+
+  // 2 · Detalle por Fondo
+  var nav=series(60,7,.0016,.018,100);
+  S.push({g:'fon',ic:'line',n:L('Detalle por Fondo','Fund Detail'),
+    p:L('Valor cuota, retornos, riesgo, cartera, dividendos y costos de cada fondo, serie por serie.','NAV, returns, risk, holdings, dividends and costs for every fund, series by series.'),
+    h:'<div class="tabs"><span class="on">'+L('Retornos','Returns')+'</span><span>'+L('Precios de mercado','Market prices')+'</span><span>'+L('Cartera del fondo','Holdings')+'</span><span>'+L('Dividendos','Dividends')+'</span><span class="hide-m">TAC</span><span class="hide-m">'+L('Aportantes','Investors')+'</span><span class="hide-m">'+L('Clasificación de riesgo','Risk rating')+'</span></div>'+
+      '<div class="chips"><span class="chip" style="--d:.2s">Fondo Deuda Latam · Serie A</span><span class="chip" style="--c:var(--s3);--i:1;--d:.2s">Renta Fija</span><span class="chip" style="--c:var(--s7);--i:2;--d:.2s">Deuda Latam</span><span class="chip" style="--c:var(--s4);--i:3;--d:.2s">'+L('Con dividendos','With dividends')+'</span></div>'+
+      '<div class="row" style="grid-template-columns:1fr 210px;flex:1;min-height:0">'+
+      '<div class="card" style="--i:0;display:flex;flex-direction:column"><h3><span class="dot" style="--c:var(--s1)"></span>'+L('Valor cuota · 5 años (base 100)','NAV · 5 years (base 100)')+'<span style="margin-left:auto;font-weight:500;color:var(--mfg);font-size:10.5px">1M · 6M · YTD · 1A · 3A · <b style="color:var(--primary)">5A</b></span></h3><div style="flex:1;min-height:150px">'+
+        lineChart([{d:nav,c:'#1E7BF2',area:1}],600,200,function(mn,mx){var o='';[12,24,36,48].forEach(function(ix,k){var y=200-(nav[ix]-mn)/(mx-mn)*200;o+='<circle cx="'+(ix/59*600)+'" cy="'+y+'" r="4" fill="#eda100" stroke="#fff" stroke-width="1.5" style="opacity:0;animation:pop .3s '+(1.4+k*.15)+'s forwards"/>'});return o})+
+        '</div><div class="note" style="margin-top:6px">● <span style="color:#eda100">'+L('Repartos de dividendos','Dividend payments')+'</span> · '+L('Fuente: CMF + Bolsa','Source: CMF + Exchange')+'</div></div>'+
+      '<div class="mlist">'+[[L('Retorno 1 año','1-year return'),pct(9.4)],[L('Retorno 3A anualizado','3Y annualized'),pct(6.1)],[L('Volatilidad','Volatility'),fmt(4.8,1)+'%'],['Sharpe',fmt(1.21,2)],[L('Máx. caída','Max drawdown'),'−'+fmt(5.3,1)+'%'],[L('Dividend yield 12m','12m dividend yield'),fmt(5.2,1)+'%'],['TAC',fmt(.95,2)+'%']].map(function(r,i){return '<div style="--i:'+i+'"><span>'+r[0]+'</span><b'+(i<2?' class="up"':'')+'>'+r[1]+'</b></div>'}).join('')+'</div></div>'
+  });
+
+  // 3 · Monitor de Fondos
+  var mon=[['Fondo Deuda Latam','AGF A',0.9,7.8,11.2,1.34,100],['Fondo Crédito Corporativo','AGF B',0.8,7.1,10.4,1.22,93],['Fondo Deuda Privada','AGF C',0.7,6.6,9.6,1.41,86],['Fondo Renta Fija Global','AGF D',0.6,5.9,8.7,0.98,78],['Fondo Deuda Táctica','AGF E',0.5,5.2,7.9,0.91,71],['Fondo Bonos Chile','AGF F',0.4,4.8,7.1,0.87,63]];
+  S.push({g:'fon',ic:'table',n:L('Monitor de Fondos','Fund Monitor'),
+    p:L('Screening y comparación entre pares: ranking por retorno, métricas de riesgo, costos y TIR de cartera.','Screening and peer comparison: return rankings, risk metrics, costs and portfolio yield.'),
+    h:'<div class="tabs"><span>'+L('Comparador de retornos','Return comparison')+'</span><span>'+L('Comparador de métricas','Metric comparison')+'</span><span class="on">'+L('Ranking de fondos','Fund ranking')+'</span><span class="hide-m">'+L('Reglamento y costos','Rules & costs')+'</span><span class="hide-m">'+L('TIR de cartera','Portfolio yield')+'</span></div>'+
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">'+[[L('Administradora','Manager'),L('Todas','All')],[L('Clase de activo','Asset class'),'Renta Fija'],[L('Subclase','Sub-class'),'Deuda Latam'],[L('Período','Period'),L('1 año','1 year')]].map(function(s,i){return '<label class="sel" style="--i:'+i+'">'+s[0]+'<div>'+s[1]+'</div></label>'}).join('')+'</div>'+
+      '<div class="card" style="--i:0;flex:1;min-height:0;overflow:hidden"><table><thead><tr><th>#</th><th>'+L('Fondo','Fund')+'</th><th class="hide-m">AGF</th><th class="num">1M</th><th class="num">YTD</th><th class="num">'+L('1 año','1 year')+'</th><th class="num">Sharpe</th></tr></thead><tbody>'+
+        mon.map(function(r,i){return '<tr style="--i:'+i+'"><td><b>'+(i+1)+'</b></td><td><b>'+r[0]+'</b><span class="mono">'+L('Serie A · CLP','Series A · CLP')+'</span></td><td class="hide-m">'+r[1]+'</td><td class="num up">'+pct(r[2])+'</td><td class="num up">'+pct(r[3])+'</td><td class="num"><b class="up">'+pct(r[4])+'</b><span class="pbar"><i style="--w:'+r[6]+'%;--c:var(--gain);--i:'+i+'"></i></span></td><td class="num">'+fmt(r[5],2)+'</td></tr>'}).join('')+
+        '</tbody></table><div class="chips" style="margin-top:8px"><span class="chip" style="--d:1.3s">'+L('75 fondos en la subclase','75 funds in the sub-class')+'</span><span class="chip" style="--c:var(--s3);--i:1;--d:1.3s">'+L('Mediana 1 año +6,9%','1-year median +6.9%')+'</span><span class="chip" style="--c:var(--s7);--i:2;--d:1.3s">'+L('Exportar a Excel','Export to Excel')+'</span></div></div>'
+  });
+
+  // 4 · Flujos de la Industria
+  var fl=[42,-18,25,36,-30,15,48,22,-12,31,55,28];
+  S.push({g:'met',ic:'flow',n:L('Flujos de la Industria','Industry Flows'),
+    p:L('Aportes y rescates netos de la industria, separados de la variación del valor cuota, por administradora y subclase.','Net subscriptions and redemptions, separated from NAV moves, by manager and sub-class.'),
+    h:'<div class="row" style="grid-template-columns:repeat(3,1fr)">'+
+      '<div class="kpi" style="--c:var(--gain);--i:0"><small>'+L('Aportes 12 meses','Subscriptions 12m')+'</small><b>'+C(4820,0,'$',L(' mil M',' bn'))+'</b><em>CLP</em></div>'+
+      '<div class="kpi" style="--c:var(--loss);--i:1"><small>'+L('Rescates 12 meses','Redemptions 12m')+'</small><b>'+C(4448,0,'$',L(' mil M',' bn'))+'</b><em>CLP</em></div>'+
+      '<div class="kpi" style="--c:var(--s1);--i:2"><small>'+L('Flujo neto 12 meses','Net flows 12m')+'</small><b class="up">'+C(372,0,'+$',L(' mil M',' bn'))+'</b><em>▲ '+L('9 de 12 meses positivos','9 of 12 months positive')+'</em></div></div>'+
+      '<div class="row" style="grid-template-columns:1.4fr 1fr;flex:1;min-height:0">'+
+      '<div class="card" style="--i:0;display:flex;flex-direction:column"><h3><span class="dot" style="--c:var(--s1)"></span>'+L('Flujo neto mensual','Monthly net flows')+'</h3><div style="flex:1;min-height:120px"><div class="vbars">'+
+        fl.map(function(v,i){return '<span><i class="'+(v>0?'p':'n')+'" style="--h:'+Math.abs(v)*.85+'%;--i:'+i+'"></i></span>'}).join('')+'</div></div><div class="xl">'+(ES?'dic ene feb mar abr may jun jul ago sep oct nov':'Dec Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov').split(' ').map(function(m){return '<span>'+m+'</span>'}).join('')+'</div></div>'+
+      '<div class="card" style="--i:1"><h3><span class="dot" style="--c:var(--g-met)"></span>'+L('Mayores entradas por subclase','Top inflows by sub-class')+'</h3>'+
+        [[L('Deuda Privada','Private Debt'),100,'+$118'],[L('Deuda Latam','Latam Debt'),74,'+$87'],[L('Renta Inmobiliaria','Real Estate'),52,'+$61'],['Money Market',41,'+$48'],[L('Acciones EE.UU.','US Equities'),29,'+$34'],[L('Acciones Chile','Chile Equities'),-22,'−$26']].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:1fr 80px 50px"><span>'+r[0]+'</span><span><i style="--w:'+Math.abs(r[1])+'%;--c:'+(r[1]>0?'var(--gain)':'var(--loss)')+'"></i></span><em class="'+(r[1]>0?'up':'dn')+'">'+r[2]+'</em></div>'}).join('')+'<div class="note" style="margin-top:6px">'+L('Montos en mil M CLP · desglose también por administradora','CLP bn · also broken down by manager')+'</div></div></div>'
+  });
+
+  // 5 · Concentración Industria
+  var comp=[[38,'var(--s1)',L('Bonos corporativos','Corporate bonds')],[22,'var(--s3)',L('Gobierno y Banco Central','Government & central bank')],[17,'var(--s4)',L('Depósitos y efectos','Deposits & paper')],[14,'var(--s7)',L('Acciones','Equities')],[9,'var(--s5)',L('Otros','Other')]];
+  var off=25;
+  S.push({g:'met',ic:'shield',n:L('Concentración Industria','Industry Concentration'),
+    p:L('Look-through de la cartera agregada: exposición por emisor, composición, calidad crediticia, plazos y apalancamiento.','Look-through of the aggregate portfolio: issuer exposure, composition, credit quality, maturities and leverage.'),
+    h:'<div class="tabs"><span class="on">'+L('Concentración por emisor','Issuer concentration')+'</span><span>'+L('Composición','Composition')+'</span><span>'+L('Calidad y plazos','Quality & maturity')+'</span><span class="hide-m">'+L('Apalancamiento','Leverage')+'</span></div>'+
+      '<div class="row" style="grid-template-columns:1.1fr 1fr 1fr;flex:1;min-height:0">'+
+      '<div class="card wide" style="--i:0"><h3><span class="dot" style="--c:var(--s1)"></span>'+L('Top emisores (% de la industria)','Top issuers (% of industry)')+'</h3>'+
+        [[L('Tesorería · Gobierno','Treasury · Government'),14.2],[L('Banco Central','Central bank'),7.9],[L('Emisor bancario A','Bank issuer A'),6.1],[L('Emisor bancario B','Bank issuer B'),4.8],[L('Emisor eléctrico','Utility issuer'),3.2],[L('Emisor retail','Retail issuer'),2.6],[L('Emisor sanitario','Water utility'),2.1]].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:1fr 80px 40px"><span>'+r[0]+'</span><span><i style="--w:'+r[1]/14.2*100+'%;--c:var(--s1)"></i></span><em>'+fmt(r[1],1)+'%</em></div>'}).join('')+'</div>'+
+      '<div class="card" style="--i:1"><h3><span class="dot" style="--c:var(--s3)"></span>'+L('Composición','Composition')+'</h3><div style="display:flex;gap:12px;align-items:center"><svg class="dona" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#F1F5F9" stroke-width="7"/>'+
+        comp.map(function(c,i){var s='<circle class="seg-a" cx="21" cy="21" r="15.9" fill="none" stroke="'+c[1]+'" stroke-width="7" stroke-dasharray="'+c[0]+' '+(100-c[0])+'" stroke-dashoffset="'+off+'" style="--i:'+i+'"/>';off-=c[0];return s}).join('')+'</svg>'+
+        '<div class="leg" style="flex:1">'+comp.map(function(c,i){return '<span style="--c:'+c[1]+';--i:'+i+'">'+c[2]+'<b>'+c[0]+'%</b></span>'}).join('')+'</div></div></div>'+
+      '<div class="card hide-m" style="--i:2"><h3><span class="dot" style="--c:var(--s4)"></span>'+L('Calidad crediticia','Credit quality')+'</h3>'+
+        [['AAA',31],['AA',36],['A',19],['BBB',9],[L('Sin clasif.','Unrated'),5]].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:54px 1fr 34px"><span>'+r[0]+'</span><span><i style="--w:'+r[1]/36*100+'%;--c:var(--s4)"></i></span><em>'+r[1]+'%</em></div>'}).join('')+
+        '<div class="chips" style="margin-top:8px"><span class="chip" style="--c:var(--s7);--d:1.4s">'+L('Duración 3,4 años','Duration 3.4 yrs')+'</span><span class="chip" style="--c:var(--s3);--i:1;--d:1.4s">'+L('Apalancamiento 1,08x','Leverage 1.08x')+'</span></div></div></div>'
+  });
+
+  // 6 · Agente IA
+  S.push({g:'her',ic:'spark',n:L('Agente IA','AI Agent'),
+    p:L('Un analista conectado a todos los datos de la plataforma: busca oportunidades y responde solo con datos reales.','An analyst wired to all the platform\'s data: finds opportunities and answers only with real data.'),
+    h:'<div class="chat"><div class="msg me">'+L('¿Qué fondos de deuda privada transan con descuento en bolsa y pagan dividendos de forma consistente?','Which private-debt funds trade at a discount on the exchange and pay dividends consistently?')+'</div>'+
+      '<div class="tools"><span class="orb"></span>'+[L('Mercado secundario','Secondary market'),L('Dividendos','Dividends'),L('Monitor de fondos','Fund monitor'),L('Clasificación de riesgo','Risk rating')].map(function(t,i){return '<span class="chip" style="--i:'+i+';--d:.9s">'+t+'</span>'}).join('')+'</div>'+
+      '<div class="msg ai">'+[L('Encontré <b>4 fondos</b> de deuda privada con descuento ≥ 5% y repartos trimestrales en los últimos 3 años:','I found <b>4 private-debt funds</b> at a ≥ 5% discount with quarterly dividends over the last 3 years:'),
+        '1. Fondo Deuda Privada A — '+L('descuento','discount')+' <b>−10,9%</b> · yield <b>8,1%</b>','2. Fondo Crédito Estructurado — '+L('descuento','discount')+' <b>−8,4%</b> · yield <b>7,6%</b>','3. Fondo Deuda Hipotecaria — '+L('descuento','discount')+' <b>−6,2%</b> · yield <b>7,2%</b>',
+        L('El #1 tiene clasificación A+ y presencia bursátil sobre 25%.','#1 is rated A+ with trading presence above 25%.')].map(function(t,i){return '<span style="--i:'+i+'">'+(ES?t:t.replace(/,(\d)/g,'.$1'))+'</span>'}).join('')+'</div>'+
+      '<div class="act"><span class="btn">'+L('📄 Generar reporte PDF','📄 Generate PDF report')+'</span><span class="btn">'+L('🧾 Armar orden borrador','🧾 Draft an order')+'</span><span class="note">'+L('Respuesta en 6 s · 4 paneles consultados','Answered in 6 s · 4 panels checked')+'</span></div></div>'
+  });
+
+  // 7 · Portfolio Management
+  var pf=series(48,21,.0068,.03,100),bm=series(48,5,.0055,.026,100);
+  S.push({g:'her',ic:'brief',n:'Portfolio Management',
+    p:L('Arma un benchmark, impleméntalo con fondos locales y haz backtesting con métricas de riesgo-retorno.','Build a benchmark, implement it with local funds and backtest it with risk-return metrics.'),
+    h:'<div class="tabs"><span>'+L('Portafolio y benchmark','Portfolio & benchmark')+'</span><span>Asset Allocation</span><span class="on">Backtesting</span></div>'+
+      '<div class="row" style="grid-template-columns:230px 1fr;flex:1;min-height:0">'+
+      '<div class="card" style="--i:0"><h3><span class="dot" style="--c:var(--g-her)"></span>Benchmark → '+L('fondos','funds')+'</h3>'+
+        [['MSCI ACWI',40,'var(--s1)',L('3 fondos acc. globales','3 global equity funds')],['US Aggregate',30,'var(--s3)',L('2 fondos RF global','2 global FI funds')],[L('Renta fija Chile','Chile fixed income'),20,'var(--s4)',L('2 fondos deuda local','2 local debt funds')],[L('Acciones Chile','Chile equities'),10,'var(--s7)',L('1 fondo IPSA','1 IPSA fund')]].map(function(r,i){return '<div class="hb" style="--i:'+i+';grid-template-columns:1fr 40px;padding:4px 0"><span><b style="color:var(--fg)">'+r[0]+'</b><span class="mono">'+r[3]+'</span></span><em>'+r[1]+'%</em></div><div style="height:5px;border-radius:3px;background:var(--muted);overflow:hidden;margin-bottom:3px"><i style="display:block;height:100%;width:'+r[1]*2.5+'%;background:'+r[2]+';transform-origin:left;animation:ex .7s '+(.8+i*.1)+'s both"></i></div>'}).join('')+'</div>'+
+      '<div class="card" style="--i:1;display:flex;flex-direction:column"><h3><span class="dot" style="--c:var(--s1)"></span>Backtesting · '+L('4 años','4 years')+'<span style="margin-left:auto;font-size:10.5px;font-weight:500;color:var(--mfg)"><span style="color:#1E7BF2">━</span> '+L('Portafolio','Portfolio')+' &nbsp;<span style="color:#94A3B8">┅</span> Benchmark</span></h3><div style="flex:1;min-height:120px">'+
+        lineChart([{d:bm,c:'#94A3B8',dash:1,sw:1.6},{d:pf,c:'#1E7BF2',area:1,sw:2.2}],600,200)+'</div></div></div>'+
+      '<div class="row" style="grid-template-columns:repeat(6,1fr)">'+[[L('Retorno anual.','Ann. return'),pct(8.2),'var(--gain)'],[L('Volatilidad','Volatility'),fmt(7.9,1)+'%','var(--s1)'],['Sharpe',fmt(.84,2),'var(--s7)'],['Sortino',fmt(1.22,2),'var(--s7)'],[L('Máx. drawdown','Max drawdown'),'−'+fmt(9.8,1)+'%','var(--loss)'],['VaR 95%','−'+fmt(1.1,1)+'%','var(--s4)']].map(function(r,i){return '<div class="kpi" style="--c:'+r[2]+';--i:'+(i+4)+';padding:7px 10px"><small>'+r[0]+'</small><b style="font-size:15px">'+r[1]+'</b></div>'}).join('')+'</div>'
+  });
+
+  // 8 · Mercado Secundario
+  var ms=[['Fondo Deuda Privada A','CFIDPA','Deuda Privada',43531,38799,-10.87,'b-g',L('Descuento fuerte','Strong discount'),L('hoy','today')],['ETF Acciones Brasil','CFIBRE','Renta Variable',125038,99580,-20.36,'b-g',L('Descuento fuerte','Strong discount'),L('hace 1d','1d ago')],['Fondo Crédito Estructurado','CFICES','Deuda Privada',39526,35570,-10.01,'b-g',L('Descuento fuerte','Strong discount'),L('hace 1d','1d ago')],['Fondo Renta Inmobiliaria','CFIRIN','Inmobiliario',28140,27160,-3.48,'b-b',L('Descuento','Discount'),L('hoy','today')],['ETF Fixed Income BRL','CFIFIB','Renta Fija',119336,121800,2.06,'b-r',L('Premio','Premium'),L('hace 2d','2d ago')]];
+  S.push({g:'mer',ic:'target',n:L('Mercado Secundario','Secondary Market'),
+    p:L('Fondos que transan con descuento o premio sobre su valor cuota: cruce NAV ↔ bolsa del mismo día, presencia bursátil y montos.','Funds trading at a discount or premium to NAV: same-day NAV ↔ exchange matching, trading presence and volumes.'),
+    h:'<div class="row" style="grid-template-columns:repeat(4,1fr)">'+
+      '<div class="kpi" style="--c:var(--s1);--i:0"><small>'+L('En ventana','In window')+'</small><b>'+C(55)+'</b><em>'+L('160 cruces creíbles','160 credible matches')+'</em></div>'+
+      '<div class="kpi" style="--c:var(--gain);--i:1"><small>'+L('Descuento (≤ −2%)','Discount (≤ −2%)')+'</small><b>'+C(5)+'</b></div>'+
+      '<div class="kpi" style="--c:var(--loss);--i:2"><small>'+L('Premio (≥ +2%)','Premium (≥ +2%)')+'</small><b>'+C(1)+'</b></div>'+
+      '<div class="kpi" style="--c:var(--s4);--i:3"><small>'+L('Monto transado semana','Traded this week')+'</small><b>'+C(166434,0,'$',' M')+'</b><em>BEC + Bolsa de Santiago</em></div></div>'+
+      '<div class="card" style="--i:0;flex:1;min-height:0;overflow:hidden"><h3>'+L('Oportunidades','Opportunities')+' (55)</h3><table><thead><tr><th>'+L('Señal','Signal')+'</th><th>'+L('Fondo','Fund')+'</th><th class="hide-m">'+L('Subclase','Sub-class')+'</th><th class="num">NAV</th><th class="num">'+L('Bolsa','Exchange')+'</th><th class="num">'+L('Prima/Desc','Prem/Disc')+'</th><th class="num hide-m">'+L('Antigüedad','Age')+'</th></tr></thead><tbody>'+
+        ms.map(function(r,i){return '<tr style="--i:'+i+'"><td><span class="badge '+r[6]+'">'+(r[5]<0?'↘':'↗')+' '+r[7]+'</span></td><td><b>'+r[0]+'</b><span class="mono">'+r[1]+'</span></td><td class="hide-m">'+r[2]+'</td><td class="num">$'+fmt(r[3],0)+'</td><td class="num"><b>$'+fmt(r[4],0)+'</b></td><td class="num"><b class="'+(r[5]<0?'up':'dn')+'">'+pct(r[5],2)+'</b><span class="pbar"><i style="--w:'+Math.min(Math.abs(r[5])*4.5,100)+'%;--c:'+(r[5]<0?'var(--gain)':'var(--loss)')+';--i:'+i+'"></i></span></td><td class="num hide-m" style="color:#EA580C">'+r[8]+'</td></tr>'}).join('')+'</tbody></table></div>'
+  });
+
+  // 9 · Alertas y Reportería
+  S.push({g:'mer',ic:'bell',n:L('Alertas y Reportería','Alerts & Reports'),
+    p:L('Qué cambió en tus fondos según la CMF —repartos, hechos esenciales, clasificaciones— y reportes institucionales listos en PDF.','What changed in your funds per the regulator — dividends, material events, ratings — plus institutional reports ready as PDF.'),
+    h:'<div class="row" style="grid-template-columns:1fr 1fr;flex:1;min-height:0">'+
+      '<div class="card" style="--i:0"><h3><span class="dot" style="--c:var(--g-mer)"></span>'+L('Línea de tiempo','Timeline')+'<span class="badge b-r" style="margin-left:auto">'+L('12 nuevas','12 new')+'</span></h3><div class="tl">'+
+        [['var(--s4)',L('Reparto de dividendos','Dividend payment'),L('Fondo Deuda Privada A · $412 por cuota','Fondo Deuda Privada A · $412 per unit'),L('hoy','today')],['var(--s1)',L('Hecho esencial','Material event'),L('Fondo Renta Inmobiliaria · venta de activo','Fondo Renta Inmobiliaria · asset sale'),L('ayer','yesterday')],['var(--s7)',L('Cambio de clasificación','Rating change'),L('Fondo Crédito Estructurado · A → A+','Fondo Crédito Estructurado · A → A+'),'28-nov'],['var(--s3)',L('Llamado de capital','Capital call'),L('Fondo Infraestructura II · 15% del compromiso','Fondo Infraestructura II · 15% of commitment'),'26-nov'],['var(--loss)',L('Disminución de capital','Capital reduction'),L('Fondo Deuda Hipotecaria · devolución','Fondo Deuda Hipotecaria · return of capital'),'24-nov']].map(function(r,i){return '<div style="--c:'+r[0]+';--i:'+i+'"><em>'+r[3]+'</em><b>'+r[1]+'</b><small>'+r[2]+'</small></div>'}).join('')+'</div></div>'+
+      '<div style="display:flex;flex-direction:column;gap:10px;min-height:0"><div class="pdf"><header><svg viewBox="0 0 200 200" width="18" height="18"><rect width="200" height="200" rx="46" fill="#061C46"/><circle cx="66" cy="52" r="15" fill="#0769F5"/><rect x="54" y="80" width="24" height="76" rx="6" fill="#fff"/><path d="M98 52h58v22h-34v24h28v22h-28v36H98z" fill="#fff"/></svg><b>'+L('Reporte institucional · Noviembre','Institutional report · November')+'</b><small>PDF · 14 '+L('págs.','pages')+'</small></header>'+
+        [L('Resumen ejecutivo','Executive summary'),L('Flujos de la industria','Industry flows'),L('Riesgo y exposición','Risk & exposure'),L('Métricas riesgo-retorno','Risk-return metrics'),L('Oportunidades de bolsa','Exchange opportunities'),L('Top 3 por subclase','Top 3 per sub-class')].map(function(t,i){return '<div class="ck" style="--i:'+i+'"><i>✓</i>'+t+'</div>'}).join('')+'</div>'+
+        '<div class="chips"><span class="chip" style="--c:var(--s3);--d:2.3s">'+L('Calendario de pagos: 18 repartos este mes','Payment calendar: 18 dividends this month')+'</span><span class="chip" style="--c:var(--g-mer);--i:1;--d:2.3s">'+L('Alertas por correo','Email alerts')+'</span></div></div></div>'
+  });
+
+  // ---- Render ----
+  document.getElementById('demo-tag').textContent=L('Datos ilustrativos','Illustrative data');
+  document.getElementById('cur-lbl').textContent=L('MONEDA','CURRENCY');
+  var side=document.getElementById('side'),last=null,h='';
+  S.forEach(function(s,i){if(s.g!==last){h+='<div class="grp" style="--c:'+G[s.g][0]+'">'+G[s.g][1]+'</div>';last=s.g}
+    h+='<button class="it" type="button" data-i="'+i+'" style="--c:'+G[s.g][0]+'">'+svg(s.ic)+'<span>'+s.n+'</span><span class="bar"></span></button>'});
+  side.insertAdjacentHTML('beforeend',h+'<div class="side-foot">'+L('Fuentes: CMF · Bolsa de Santiago · BEC','Sources: CMF · Santiago Exchange · BEC')+'</div>');
+  document.getElementById('stage').innerHTML=S.map(function(s){return '<div class="esc">'+s.h+'</div>'}).join('');
+
+  var DUR=7200,cur=-1;
+  function count(root){root.querySelectorAll('.cnt').forEach(function(el){var v=+el.dataset.v,d=+el.dataset.d,t0=null;
+    function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/900,1),e=1-Math.pow(1-k,3);el.textContent=el.dataset.p+fmt(v*e,d)+el.dataset.s;if(k<1)requestAnimationFrame(f)}
+    setTimeout(function(){requestAnimationFrame(f)},150);
+    setTimeout(function(){el.textContent=el.dataset.p+fmt(v,d)+el.dataset.s},1400)})}
+  function show(i){
+    cur=(i+S.length)%S.length;var s=S[cur];
+    document.querySelectorAll('.esc').forEach(function(e,j){e.classList.toggle('activa',j===cur)});
+    document.querySelectorAll('.it').forEach(function(b,j){b.classList.remove('on')});
+    var b=document.querySelector('.it[data-i="'+cur+'"]');void b.offsetWidth;b.classList.add('on');b.style.setProperty('--dur',DUR+'ms');
+    if(b.scrollIntoView&&window.innerWidth<760)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+    var ic=document.getElementById('ph-ic');ic.style.setProperty('--c',G[s.g][0]);ic.innerHTML=svg(s.ic);
+    document.getElementById('ph-t').textContent=s.n;document.getElementById('ph-p').textContent=s.p;
+    var ph=document.getElementById('ph');ph.classList.remove('cambia');void ph.offsetWidth;ph.classList.add('cambia');
+    count(document.querySelectorAll('.esc')[cur]);
+  }
+  side.addEventListener('click',function(e){var b=e.target.closest('.it');if(b)show(+b.dataset.i)});
+  side.addEventListener('animationend',function(e){if(e.animationName==='fill'&&e.target.closest('.it.on'))show(cur+1)});
+  var st=Number(qs.get('step'));show(isNaN(st)?0:st);
+})();
+</script>
+</body>
+</html>

@@ -78,6 +78,7 @@ export const resumeEs: ResumeData = {
     {
       title: "Plataforma para Multi-Family Offices",
       image: "/images/mfo-platform.png",
+      animation: "/animations/mfo-platform.html",
       description: "Plataforma de reportería white-label para Multi-Family Offices y sus clientes finales. Consolida portafolios entre custodios, monitorea posiciones, calcula métricas de desempeño (TWR, IRR, Sharpe) y entrega dashboards por rol para asesores y clientes.",
       tech: ["Wealth Management", "Analítica de Portafolios", "Multi-Custodio", "White Label", "Reportería", "Compliance"],
       categories: ["web-app"],
@@ -106,6 +107,7 @@ export const resumeEs: ResumeData = {
       hasDemo: false,
       demoPath: "/demos/moneda-nav",
       image: "/images/cfi-platform.png",
+      animation: "/animations/fund-platform.html",
       videoId: "",
     },
     {
