@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Mail, MapPin, Phone, Send, X } from 'lucide-react'
-import { LinkedinIcon } from './icons'
+import { Mail, MapPin, Send, X } from 'lucide-react'
+import { LinkedinIcon, WhatsappIcon } from './icons'
 import { BackToTop } from './BackToTop'
 import { useResume, useT } from '../i18n'
 
@@ -47,13 +47,15 @@ export function Contact() {
               </div>
             </button>
 
-            {/* Phone */}
+            {/* Phone — opens a WhatsApp chat (wa.me needs digits only, no + or spaces) */}
             <a
-              href={`tel:${personalInfo.phone.replace(/\s/g, '')}`}
+              href={`https://wa.me/${personalInfo.phone.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex flex-col items-center gap-3 p-6 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-[var(--accent-light)]/30 transition-colors group"
             >
               <div className="w-12 h-12 rounded-xl bg-[var(--accent-light)]/10 flex items-center justify-center group-hover:bg-[var(--accent-light)]/20 transition-colors">
-                <Phone size={20} className="text-[var(--accent-light)]" />
+                <WhatsappIcon size={20} className="text-[var(--accent-light)]" />
               </div>
               <div>
                 <p className="text-xs text-[var(--text-muted)] mb-0.5">{t.contact.phoneLabel}</p>
